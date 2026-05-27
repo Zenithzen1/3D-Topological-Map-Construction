@@ -1,0 +1,77 @@
+# =============================================================================
+# Sat-MVSF Full Pipeline Configuration
+# =============================================================================
+# Usage:
+#   python sat_mvsf_pipeline.py --config pipeline_config.yaml
+#   python sat_mvsf_pipeline.py --config pipeline_config.yaml --checkpoint model.pt
+#   python sat_mvsf_pipeline.py --config pipeline_config.yaml --skip-preprocess
+#
+# Paper: Gao et al., ISPRS J. 195 (2023) 446-461
+
+# =============================================================================
+# Stage 1: Preprocessing (Section 3.1)
+# =============================================================================
+preprocessing:
+  image_dir: "./data/images"
+  rpc_dir: "./data/rpc"
+  output_dir: "./output"
+  rpc_format: "geotiff"
+  num_views: 3
+
+  pair_selection:
+    alpha: 5.0          # Min intersection angle (deg)
+    beta: 45.0          # Max intersection angle (deg)
+    gamma: 40.0         # Max incidence angle (deg)
+    reference_height: 0.0
+
+  bundle_adjustment:
+    enabled: true
+    sift_nfeatures: 10000
+    match_ratio: 0.75
+    ransac_threshold: 3.0
+
+  radiometric:
+    enabled: true
+    tau: 2.0
+
+  patch_cropping:
+    block_size_x: 500.0
+    block_size_y: 500.0
+    block_overlap: 0.1
+    padding: 16
+
+# =============================================================================
+# Stages 2-3: Network + Inference (Sections 3.2 - 3.6)
+# =============================================================================
+network:
+  num_views: 3
+
+  feature_extraction:
+    in_channels: 1      # 1 = panchromatic, 3 = RGB
+    base_channels: 8    # Pyramid: {64, 32, 8} channels
+
+  cost_volume:
+    num_stages: 3
+    num_depth_planes: [64, 32, 8]
+    depth_intervals: [null, 5.0, 2.5]     # Stage 1 auto-derived
+    height_min: null                       # null = derive from RPC
+    height_max: null
+
+  regularization:
+    enc_channels: [16, 32]
+    proj_channels: 8
+    gru_kernel_size: 3
+
+  loss:
+    stage_weights: [0.5, 1.0, 2.0]
+    smooth_l1_beta: 1.0
+
+# =============================================================================
+# Stage 4: Post-processing (Section 3.7)
+# =============================================================================
+postprocessing:
+  reprojection_threshold: 1.0    # psi (pixels)
+  min_consistent_views: 1        # z
+  dsm_resolution: 5.0            # Grid cell (metres)
+  mad_factor: 3.0
+  min_observations_for_mad: 3

@@ -1,0 +1,51 @@
+# =============================================================================
+# Sat-MVSF Preprocessing Configuration
+# =============================================================================
+# Reference: Gao et al., ISPRS J. 195 (2023) 446-461, Section 3.1
+#
+# Adjust paths and parameters below to match your dataset.
+
+# ----- Input / Output -----
+image_dir: "./data/images"
+rpc_dir: "./data/rpc"            # Set to null to look for RPC inside image_dir
+output_dir: "./data/preprocessed"
+dem_path: null                    # Optional SRTM / ASTER DEM for elevation bounds
+rpc_format: "geotiff"            # One of: geotiff, rpb, json, auto
+num_views: 3                     # Number of views to process (e.g. 3 for TLC)
+
+# ----- Stereo Pair Selection (Section 3.1.1) -----
+pair_selection:
+  alpha: 5.0                     # Min intersection angle (degrees)
+  beta: 45.0                     # Max intersection angle (degrees)
+  gamma: 40.0                    # Max incidence angle (degrees)
+  reference_height: 0.0          # Approx. terrain height for geometry (metres)
+  delta_height: 50.0             # Height perturbation for ray estimation (metres)
+  num_sample_points: 25          # Grid samples for angle averaging
+
+# ----- Bundle Adjustment (Section 3.1.2) -----
+bundle_adjustment:
+  enabled: true
+  sift_nfeatures: 10000
+  sift_contrastThreshold: 0.04
+  sift_edgeThreshold: 10
+  match_ratio: 0.75              # Lowe's ratio test
+  ransac_threshold: 3.0          # RANSAC inlier threshold (pixels)
+  vcp_grid_lat: 20               # Virtual control-point grid density
+  vcp_grid_lon: 20
+  vcp_grid_height: 10
+
+# ----- Radiometric Processing (Section 3.1.3) -----
+radiometric:
+  enabled: true
+  tau: 2.0                       # Histogram clipping percentage (each tail)
+  output_min: 0
+  output_max: 255
+
+# ----- Patch Cropping (Section 3.1.4) -----
+patch_cropping:
+  target_patch_size: null        # [H, W] or null to auto-determine
+  block_size_x: 500.0            # Block width in metres
+  block_size_y: 500.0            # Block height in metres
+  block_overlap: 0.1             # Overlap ratio between adjacent blocks
+  padding: 16                    # Extra padding around projected bbox (pixels)
+  projection_heights: null       # List of heights for projection; null = use mean

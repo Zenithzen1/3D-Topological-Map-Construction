@@ -1,0 +1,25 @@
+# python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# data and weights
+Open/
+Open.rar
+3ima
+checkpoints/
+data/
+output/
+predictions/
+predictions_ext/
+
+# logs
+*.log
+
+# editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
